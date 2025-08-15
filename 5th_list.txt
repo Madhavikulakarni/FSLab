@@ -1,0 +1,75 @@
+5. Develop a simple Django app that displays an unordered list of fruits and ordered list of selected students for an event 
+Solution: 
+To create a Django app that displays an unordered list of fruits and an ordered list of selected students for an event, follow these steps: 
+Step 1. Create Django Project and App
+In your terminal:
+django-admin startproject fruit_event_project
+cd fruit_event_project
+python manage.py startapp main
+ Step 2. Add App to settings.py
+In fruit_event_project/settings.py, add 'main' to INSTALLED_APPS:
+INSTALLED_APPS = [
+    ...
+    'main',
+]
+
+Step 3. Create a View in main/views.py
+
+from django.shortcuts import render
+
+def index(request):
+    fruits = ['Apple', 'Banana', 'Mango', 'Orange']
+    students = ['Alice', 'Bob', 'Charlie', 'Diana']
+    return render(request, 'index.html', {'fruits': fruits, 'students': students})
+
+Step 4. Configure URL Routing
+In fruit_event_project/urls.py:
+from django.contrib import admin
+from django.urls import path
+from main import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', views.index, name='index'),
+]
+
+ Step 5. Create Template
+Create a folder called templates inside the main app:
+main/
+├── templates/
+│   └── index.html
+main/templates/index.html:
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fruits and Event Students</title>
+</head>
+<body>
+    <h1>Fruits (Unordered List)</h1>
+    <ul>
+        {% for fruit in fruits %}
+            <li>{{ fruit }}</li>
+        {% endfor %}
+    </ul>
+
+    <h1>Selected Students (Ordered List)</h1>
+    <ol>
+        {% for student in students %}
+            <li>{{ student }}</li>
+        {% endfor %}
+    </ol>
+</body>
+</html>
+Step 6. Run Your Server
+python manage.py runserver
+
+Step 7: Access the App: Open a web browser and go to http://127.0.0.1:8000/
+You’ll see the unordered list of fruits and the ordered list of students.
+
+
+
+
+
+
+
+OUTPUT:

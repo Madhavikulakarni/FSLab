@@ -1,0 +1,134 @@
+6. Develop a layout.html with a suitable header (containing navigation menu) and footer with copyright and developer information. Inherit this layout.html and create 3 additional pages: contact us, About Us and Home page of any website. 
+Solution: 
+To create a layout template layout.html with a header containing a navigation menu and a footer with copyright and developer information, and then inherit this layout for creating additional pages, follow these steps: 
+Project Structure Overview (Templates)
+main/
+├── templates/
+│   ├── layout.html        # Base template
+│   ├── home.html          # Home page
+│   ├── about.html         # About Us
+│   └── contact.html       # Contact Us
+
+Step 1: Create layout.html
+Create this in main/templates/layout.html:
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}My Website{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; padding: 0;
+            background-color: #f9f9f9;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        footer {
+            background-color: #222;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+        .container {
+            padding: 20px;
+            margin-bottom: 60px; /* Space for fixed footer */
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'about' %}">About Us</a>
+            <a href="{% url 'contact' %}">Contact Us</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        &copy; 2025 My Website | Developed by John Doe
+    </footer>
+</body>
+</html>
+
+Step 2: Create Page Templates
+home.html
+{% extends 'layout.html' %}
+{% block title %}Home - My Website{% endblock %}
+{% block content %}
+    <h1>Welcome to My Website</h1>
+    <p>This is the home page where you’ll find the latest updates.</p>
+{% endblock %}
+about.html
+{% extends 'layout.html' %}
+{% block title %}About Us - My Website{% endblock %}
+{% block content %}
+    <h1>About Us</h1>
+    <p>We are a passionate team creating great web applications using Django.</p>
+{% endblock %}
+contact.html
+{% extends 'layout.html' %}
+{% block title %}Contact Us - My Website{% endblock %}
+{% block content %}
+    <h1>Contact Us</h1>
+    <p>Email: contact@mywebsite.com</p>
+    <p>Phone: +123-456-7890</p>
+{% endblock %}
+
+Step 3: Configure Views
+In main/views.py:
+from django.shortcuts import render
+
+def home_view(request):
+    return render(request, 'home.html')
+
+def about_view(request):
+    return render(request, 'about.html')
+
+def contact_view(request):
+    return render(request, 'contact.html')
+
+ Step 4: Set Up URLs
+In main/urls.py (create this file if it doesn’t exist):
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home_view, name='home'),
+    path('about/', views.about_view, name='about'),
+    path('contact/', views.contact_view, name='contact'),
+]
+In fruit_event_project/urls.py, include the main app URLs:
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('main.urls')),  # Include main app routes
+]
+
+Step 5: Run Your Server
+python manage.py runserver
+
+Step 7: Access the App: Open a web browser and go to http://127.0.0.1:8000/
+With these steps, you have created a layout template layout.html with a header, footer, and placeholders for content. You can now access the Home, About Us, and Contact Us pages of your website.
+
+OUTPUT:

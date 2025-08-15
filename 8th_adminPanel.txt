@@ -1,0 +1,100 @@
+1st execute 7th then 8th
+
+8. For student and course models created in Lab experiment for Module2, register admin interfaces, perform migrations and illustrate data entry through admin forms. 
+Solution: 
+To add registration functionality to the Django admin interface and perform migrations,
+ follow these steps: 
+
+Step 1: Register Models with Django Admin
+Open main/admin.py and register your models like this:
+
+from django.contrib import admin
+from .models import Student, Course
+
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ('name', 'email')
+    search_fields = ('name', 'email')
+
+@admin.register(Course)
+class CourseAdmin(admin.ModelAdmin):
+    list_display = ('title',)
+    search_fields = ('title',)
+    filter_horizontal = ('students',)  # Makes ManyToManyField easier to use in admin
+
+Step 2: Perform Migration
+Make sure your models are saved in models.py, then run:
+
+python manage.py makemigrations
+python manage.py migrate
+
+This will create/update the database tables for Student and Course.
+
+Step 3: Create a Superuser (if not already)
+To access the admin panel, you need a superuser:
+
+python manage.py createsuperuser
+
+Enter your admin username, email, and password when prompted.
+
+ Step 4: Run the Server
+Start the development server:
+python manage.py runserver
+
+Step5: Visit the Django admin at http://127.0.0.1:8000/admin
+
+Step 5: Add Data via Admin Interface
+  Adding Students:
+1.	Click on “Students”
+2.	Click “Add Student”
+3.	Enter:
+o	Name: Alice
+o	Email: alice@example.com
+4.	Click Save
+Repeat for more students (e.g., Bob, Charlie)
+
+Adding Courses:
+1.	Click on “Courses”
+2.	Click “Add Course”
+3.	Enter:
+o	Title: Math 101
+o	Description: Basic Mathematics
+o	Students: Use the selection box to pick enrolled students
+4.	Click Save
+You can now add courses with multiple enrolled students directly through the admin form.
+
+OUTPUT: 
+
+
+
+Option 1: Add Students and Courses via Admin
+Go to http://127.0.0.1:8000/admin/
+
+Login with your superuser
+
+Add a few students under Students
+
+Add a few courses under Courses
+
+Once you add some entries, the dropdowns in /enroll/ will automatically populate.
+
+Option 2: Add Sample Data Using Django Shell (faster)
+Run:
+
+
+python manage.py shell
+Then type:
+
+
+from main.models import Student, Course
+
+# Create some students
+s1 = Student.objects.create(name='Alice', email='alice@example.com')
+s2 = Student.objects.create(name='Bob', email='bob@example.com')
+
+# Create some courses
+c1 = Course.objects.create(title='Math 101', description='Basic Mathematics')
+c2 = Course.objects.create(title='Physics 101', description='Basic Physics')
+Exit shell with exit(). OR ctrl+z to exit
+
+Now refresh http://127.0.0.1:8000/enroll/ — the dropdowns will show Alice, Bob, Math 101, Physics 101.

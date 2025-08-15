@@ -1,0 +1,170 @@
+7. Develop a Django app that performs student registration to a course. It should also display list of students registered for any selected course. Create students and course as models with enrolment as ManyToMany field. 
+Solution: 
+To create a Django app for student registration to a course and display a list of students registered for a selected course, you can follow these steps: 
+1. Create Django App
+django-admin startproject student_course_project
+cd student_course_project
+python manage.py startapp main
+Add 'main' to INSTALLED_APPS in settings.py.
+2. Create Models in main/models.py
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+
+    def __str__(self):
+        return self.name
+
+class Course(models.Model):
+    title = models.CharField(max_length=100)
+    description = models.TextField()
+
+    students = models.ManyToManyField(Student, related_name='courses', blank=True)
+
+    def __str__(self):
+        return self.title
+
+3. Register Models in main/admin.py
+from django.contrib import admin
+from .models import Student, Course
+
+admin.site.register(Student)
+admin.site.register(Course)
+4. Run Migrations
+python manage.py makemigrations
+python manage.py migrate
+5. Create Forms in main/forms.py
+from django import forms
+from .models import Student, Course
+
+class EnrollmentForm(forms.Form):
+    student = forms.ModelChoiceField(queryset=Student.objects.all())
+    course = forms.ModelChoiceField(queryset=Course.objects.all())
+6. Create Views in main/views.py
+from django.shortcuts import render, redirect
+from .models import Course
+from .forms import EnrollmentForm
+
+def enroll_student(request):
+    if request.method == 'POST':
+        form = EnrollmentForm(request.POST)
+        if form.is_valid():
+            student = form.cleaned_data['student']
+            course = form.cleaned_data['course']
+            course.students.add(student)
+            return redirect('course_list')
+    else:
+        form = EnrollmentForm()
+    return render(request, 'enroll.html', {'form': form})
+
+def course_list(request):
+    courses = Course.objects.all()
+    return render(request, 'course_list.html', {'courses': courses})
+
+def course_detail(request, course_id):
+    course = Course.objects.get(id=course_id)
+    return render(request, 'course_detail.html', {'course': course})
+
+7. Create Templates
+templates/enroll.html
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Enroll Student to Course</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enroll</button>
+</form>
+{% endblock %}
+
+
+templates/course_list.html
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Courses</h2>
+<ul>
+    {% for course in courses %}
+        <li>
+            <a href="{% url 'course_detail' course.id %}">{{ course.title }}</a>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}
+
+
+
+templates/course_detail.html
+{% extends 'layout.html' %}
+{% block content %}
+<h2>{{ course.title }}</h2>
+<p>{{ course.description }}</p>
+<h3>Registered Students:</h3>
+<ul>
+    {% for student in course.students.all %}
+        <li>{{ student.name }} ({{ student.email }})</li>
+    {% empty %}
+        <li>No students enrolled yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
+
+
+8. Add URLs in main/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.course_list, name='home'),  # root path shows course list
+    path('enroll/', views.enroll_student, name='enroll'),
+    path('courses/', views.course_list, name='course_list'),
+    path('courses/<int:course_id>/', views.course_detail, name='course_detail'),
+]
+
+
+And in student_course_project/urls.py:
+
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('main.urls')),
+]
+
+
+9. Add layout.html (Base Template)
+Create templates/layout.html:
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Course App</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'course_list' %}">Courses</a> |
+        <a href="{% url 'enroll' %}">Enroll Student</a>
+    </nav>
+    <hr>
+    {% block content %}{% endblock %}
+    <hr>
+    <footer>
+        &copy; 2025 Student Course App | Developer: Jane Doe
+    </footer>
+</body>
+</html>
+Step 5: Run Your Server
+python manage.py runserver
+
+Step 7: Access the App: Open a web browser and go to http://127.0.0.1:8000/
+With these steps, you have created student course registration portal. You can now access the Home, Student list, course list, register, course registered list pages of your website.
+
+
+
+
+
+
+
+
+
+OU

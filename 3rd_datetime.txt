@@ -1,0 +1,68 @@
+3. Develop a Django app that displays current date and time in server. 
+Solution: 
+To develop a Django app that displays the current date and time on the server, follow these steps using Django views and templates.
+Step 1. Create a Django Project
+django-admin startproject datetime_project
+cd datetime_project
+Step 2. Create a Django App
+python manage.py startapp time_display
+
+Step 3. Register the App
+In datetime_project/settings.py, add your app:
+INSTALLED_APPS = [
+    ...
+    'time_display',
+]
+
+Step 4. Create the View
+In time_display/views.py:
+from django.shortcuts import render
+from datetime import datetime
+
+def show_datetime(request):
+    current_time = datetime.now()
+    return render(request, 'time_display/datetime.html', {'current_time': current_time})
+
+Step 5. Create the Template
+
+In your app folder, create the following directories and file:
+touch time_display/templates/time_display/datetime.html
+In time_display/templates/time_display/datetime.html:
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Server Date and Time</title>
+</head>
+<body>
+    <h1>Current Server Date and Time</h1>
+    <p>{{ current_time }}</p>
+</body>
+</html>
+
+Step 6. Add URL Configuration
+
+Create a urls.py in the time_display app:
+
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.show_datetime, name='show_datetime'),
+]
+In the project’s urls.py (datetime_project/urls.py):
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('time_display.urls')),
+]
+Step 7. Run the Server
+python manage.py runserver
+
+Step 8: Access the App: Open a web browser and go to 
+http://127.0.0.1:8000/myapp/current_datetime/ to see the current date and time 
+displayed on the page.
+
+OUTPUT:
+

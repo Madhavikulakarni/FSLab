@@ -1,0 +1,249 @@
+Step 1: Create a New Django Project
+Open your terminal and run:
+
+django-admin startproject student_project_app
+cd student_project_app
+
+Step 2: Create a New App
+
+python manage.py startapp main
+
+Step 3: Update settings.py
+In student_project_app/settings.py, add 'main' to INSTALLED_APPS:
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'main',  # Add this
+]
+
+Step 4: Create Models
+In main/models.py, define Student and Project models:
+
+from django.db import models
+
+class Student(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+
+    def __str__(self):
+        return self.name
+
+class Project(models.Model):
+    student = models.OneToOneField(Student, on_delete=models.CASCADE)
+    topic = models.CharField(max_length=200)
+    languages_used = models.CharField(max_length=200)
+    duration = models.CharField(max_length=50)
+
+    def __str__(self):
+        return f"{self.student.name}'s Project"
+
+Step 5: Make Migrations
+
+python manage.py makemigrations
+python manage.py migrate
+
+Step 6: Create Superuser
+
+python manage.py createsuperuser
+Follow prompts for username, email, password.
+
+Step 7: Create a ModelForm
+Create main/forms.py:
+
+
+from django import forms
+from .models import Project
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ['student', 'topic', 'languages_used', 'duration']
+        widgets = {
+            'topic': forms.TextInput(attrs={'placeholder': 'e.g. AI Chatbot'}),
+            'languages_used': forms.TextInput(attrs={'placeholder': 'e.g. Python, JavaScript'}),
+            'duration': forms.TextInput(attrs={'placeholder': 'e.g. 3 months'}),
+        }
+
+Step 8: Create Views
+In main/views.py:
+
+
+from django.shortcuts import render, redirect
+from .forms import ProjectForm
+from .models import Project
+
+def project_submission(request):
+    if request.method == 'POST':
+        form = ProjectForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('project_list')
+    else:
+        form = ProjectForm()
+    return render(request, 'project_form.html', {'form': form})
+
+def project_list(request):
+    projects = Project.objects.select_related('student').all()
+    return render(request, 'project_list.html', {'projects': projects})
+
+
+Step 9: Create Templates
+Create folder main/templates/ and add:
+
+project_form.html
+
+
+<h2>Submit Student Project</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit</button>
+</form>
+
+
+project_list.html
+
+<h2>Student Projects</h2>
+<ul>
+    {% for project in projects %}
+        <li>
+            <strong>{{ project.student.name }}</strong> – {{ project.topic }}  
+            ({{ project.languages_used }}, Duration: {{ project.duration }})
+        </li>
+    {% empty %}
+        <li>No projects submitted yet.</li>
+    {% endfor %}
+</ul>
+
+Step 10: Configure URLs
+main/urls.py
+
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.project_list, name='home'),  # root path points to project list
+    path('submit-project/', views.project_submission, name='submit_project'),
+    path('projects/', views.project_list, name='project_list'),
+]
+
+
+
+student_project_app/urls.py
+
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('main.urls')),
+]
+
+Step 11: Register Models in Admin
+main/admin.py
+
+from django.contrib import admin
+from .models import Student, Project
+
+admin.site.register(Student)
+admin.site.register(Project)
+
+Step 12: Run the Server
+
+python manage.py runserver
+Visit:
+
+Submit project: http://127.0.0.1:8000/submit-project/
+
+List of projects: http://127.0.0.1:8000/projects/
+
+Admin panel: http://127.0.0.1:8000/admin/
+
+Create main/templates/home.html:
+
+
+<h1>Welcome to Student Project App</h1>
+<ul>
+    <li><a href="/submit-project/">Submit a Project</a></li>
+    <li><a href="/projects/">View Projects</a></li>
+</ul>
+
+
+How to fix / test
+Submit a project via the form:
+
+Visit: http://127.0.0.1:8000/submit-project/
+
+Select a student.
+
+Enter:
+
+Topic (e.g., "AI Chatbot")
+
+Languages used (e.g., "Python, JavaScript")
+
+Duration (e.g., "3 months")
+
+Click Submit.
+
+Check project list:
+
+Go to: http://127.0.0.1:8000/projects/
+
+You should now see your newly submitted project listed
+ OR
+
+1️⃣ Using Django shell
+You must assign a student when creating a project:
+
+python
+Copy code
+from main.models import Student, Project
+
+# Pick an existing student
+student = Student.objects.first()  # or get by name/email
+# Create a project for that student
+project = Project.objects.create(
+    student=student,  # ⚠ Must include this
+    topic="AI Chatbot",
+    languages_used="Python, JavaScript",
+    duration="3 months"
+)
+2️⃣ Using the form in the browser
+When you visit /submit-project/:
+
+The form should have a dropdown for Student.
+
+Make sure you select a student before submitting.
+
+If the dropdown is empty, you need to create some Student objects first (via admin or shell):
+
+python
+Copy code
+from main.models import Student
+
+Student.objects.create(name="Alice", email="alice@example.com")
+Student.objects.create(name="Bob", email="bob@example.com")
+
+Option 1: Using Django shell
+python
+Copy code
+from main.models import Student
+
+Student.objects.create(name="Alice", email="alice@example.com")
+Student.objects.create(name="Bob", email="bob@example.com")
+Then check:
+
+python
+Copy code
+Student.objects.all()  
+
+check
+http://127.0.0.1:8000/submit-project/
+
+http://127.0.0.1:8000/projects/

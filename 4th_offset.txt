@@ -1,0 +1,72 @@
+4. Develop a Django app that displays date and time four hours ahead and four hours before as an offset of current date and time in server. 
+Solution: 
+To develop a Django app that displays the current date and time along with the date and time four hours ahead and four hours before as an offset of the current date and time on the server, you can follow these steps: 
+Step 1. Create the Django Project and App
+django-admin startproject datetime_offset_project
+cd datetime_offset_project
+python manage.py startapp time_offset
+
+Step 2:Register the App
+
+In datetime_offset_project/settings.py:
+INSTALLED_APPS = [
+    ...
+    'time_offset',
+]
+Step 3. Create the View
+In time_offset/views.py:
+from django.shortcuts import render
+from datetime import datetime, timedelta
+
+def datetime_with_offset(request):
+    current_time = datetime.now()
+    four_hours_before = current_time - timedelta(hours=4)
+    four_hours_after = current_time + timedelta(hours=4)
+
+    context = {
+        'current_time': current_time,
+        'four_hours_before': four_hours_before,
+        'four_hours_after': four_hours_after,
+    }
+    return render(request, 'time_offset/display_time.html', context)
+
+Step 4. Create the Template
+Create the folder and template file:
+touch time_offset/templates/time_offset/display_time.html
+In display_time.html:
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Date and Time Offset</title>
+</head>
+<body>
+    <h1>🕒 Server Time Information</h1>
+    <p><strong>Current Server Time:</strong> {{ current_time }}</p>
+    <p><strong>4 Hours Before:</strong> {{ four_hours_before }}</p>
+    <p><strong>4 Hours Ahead:</strong> {{ four_hours_after }}</p>
+</body>
+</html>
+
+Step 5. Add URL Configuration
+In time_offset/urls.py (create this file):
+from django.urls import path
+from .views import datetime_with_offset
+
+urlpatterns = [
+    path('', datetime_with_offset, name='datetime_with_offset'),
+]
+And include it in datetime_offset_project/urls.py:
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('time_offset.urls')),
+]
+Step 6. Run the Server
+python manage.py runserver
+
+Step 7: Access the App: Open a web browser and go to 
+http://127.0.0.1:8000/ in your web browser to see the current date and time with the specified offsets displayed on the page. 
+
+OUTPUT:
